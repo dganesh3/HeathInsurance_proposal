@@ -1,0 +1,37 @@
+package com.insurance.proposal.client;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.commonModule.entities.MemberPremium;
+import com.commonModule.entities.ProposalDetails;
+import com.commonModule.entities.ProposalFinalPremium;
+
+@FeignClient(name = "BusinessOptions", url = "http://localhost:8080")
+public interface ProposalClient {
+
+	@PostMapping("/api/proposal/saveOrUpdateFinalPremium")
+	 ResponseEntity<?> saveOrUpdateFinalPremium(@RequestParam("proposalDetailsId") Integer proposalDetailsId,
+			@RequestBody ProposalFinalPremium premium_UI, @RequestParam("action") String action);
+
+	@PostMapping("/api/proposal/saveOrUpdateProposal")
+	 ResponseEntity<?> saveOrUpdateProposal(@RequestBody ProposalDetails proposal_UI,
+			@RequestParam("action") String action);
+
+	@PostMapping("/api/MemberPremium/saveOrUpdate")
+	 ResponseEntity<?> saveOrUpdatePremiums(@RequestBody List<MemberPremium> premiums,
+			@RequestParam("action") String action);
+
+	@PostMapping(value = "/api/members/saveOrUpdate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	ResponseEntity<?> saveOrUpdateMembers(@RequestParam("members") String membersJson,
+			@RequestParam Map<String, MultipartFile> allFiles, @RequestParam("action") String action);
+
+}

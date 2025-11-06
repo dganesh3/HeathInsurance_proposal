@@ -1,0 +1,6 @@
+package com.insurance.proposal;
+
+
+public interface ProposalClient {
+
+}

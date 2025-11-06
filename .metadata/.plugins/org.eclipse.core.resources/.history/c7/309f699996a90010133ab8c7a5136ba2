@@ -1,0 +1,119 @@
+package com.businessoptions.service.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.businessoptions.repository.MemberDetailsRepository;
+import com.businessoptions.repository.MemberPremiumRepository;
+import com.businessoptions.service.MemberPremiumService;
+import com.commonModule.entities.MemberDetails;
+import com.commonModule.entities.MemberPremium;
+
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+
+@Service
+public class MemberPremiumServiceImpl  implements MemberPremiumService
+{
+	@Autowired
+	private MemberPremiumRepository memberPremiumRepository;
+	@Autowired
+	private MemberDetailsRepository memberDetailsRepository;
+	
+
+	@Override
+	public MemberPremium saveMemberPremium(MemberPremium memberPremium) {
+		return memberPremiumRepository.save(memberPremium); 
+	}
+
+	@Override
+	public MemberPremium getMemberPremiumById(Integer id) {
+		MemberPremium  memberPremium= memberPremiumRepository.findById(id).orElseThrow(()-> new RuntimeException("id not found with the :"+id));
+		return memberPremium;
+	}
+
+	@Override
+	 @Transactional
+	    public List<MemberPremium> saveAll(List<MemberPremium> premiums) {
+	        if (premiums == null || premiums.isEmpty()) {
+	            throw new IllegalArgumentException("Premium list cannot be empty");
+	        }
+
+	        List<MemberPremium> savedPremiums = new ArrayList<>();
+
+	        for (MemberPremium p : premiums) {
+	            if (p.getMemberDetails() == null || p.getMemberDetails().getId() == null) {
+	                throw new IllegalArgumentException("MemberDetails ID missing for a premium");
+	            }
+
+	            // Fetch only the member by ID
+	            MemberDetails member = memberDetailsRepository.findById(p.getMemberDetails().getId())
+	                    .orElseThrow(() -> new EntityNotFoundException(
+	                            "Member not found for ID: " + p.getMemberDetails().getId()));
+
+	            // Link premium to member
+	            p.setMemberDetails(member);
+	            p.setFullName(member.getFullName());
+
+	            MemberPremium saved = memberPremiumRepository.save(p);
+
+	            // Link back to member in-memory
+	            member.setMemberPremium(saved);
+
+	            savedPremiums.add(saved);
+	        }
+
+	        return savedPremiums;
+	    }
+	
+	@Override
+	@Transactional
+	public List<MemberPremium> saveOrUpdatePremiums(List<MemberPremium> premiums, String action) {
+	    if (premiums == null || premiums.isEmpty()) {
+	        throw new IllegalArgumentException("Premium list cannot be empty");
+	    }
+
+	    boolean isCreate = "create".equalsIgnoreCase(action);
+	    List<MemberPremium> savedPremiums = new ArrayList<>();
+
+	    for (MemberPremium p : premiums) {
+	        if (p.getMemberDetails() == null || p.getMemberDetails().getId() == null) {
+	            throw new IllegalArgumentException("MemberDetails ID missing for a premium");
+	        }
+
+	        MemberDetails member = memberDetailsRepository.findById(p.getMemberDetails().getId())
+	                .orElseThrow(() -> new EntityNotFoundException(
+	                        "Member not found for ID: " + p.getMemberDetails().getId()));
+
+	        p.setMemberDetails(member);
+	        p.setFullName(member.getFullName());
+
+	        if (!isCreate) {
+	            // If edit, fetch existing premium if it exists and preserve its ID
+	            if (p.getId() == null) {
+	                Optional<MemberPremium> existing = memberPremiumRepository.findByMemberDetailsAndFullName(
+	                        member, p.getFullName());
+	                existing.ifPresent(e -> p.setId(e.getId()));
+	            }
+	        }
+
+	        MemberPremium saved = memberPremiumRepository.save(p);
+	        member.setMemberPremium(saved);
+	        savedPremiums.add(saved);
+	    }
+
+	    return savedPremiums;
+	}
+
+
+
+
+}

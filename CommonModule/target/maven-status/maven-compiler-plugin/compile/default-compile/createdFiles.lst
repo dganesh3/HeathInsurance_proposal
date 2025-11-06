@@ -1,0 +1,12 @@
+com\common_module\entities\MemberPremium.class
+com\common_module\entities\City.class
+com\common_module\entities\ProductSchemePremium.class
+com\common_module\entities\Currency.class
+com\common_module\entities\Scheme.class
+com\common_module\entities\Bank.class
+com\common_module\entities\MemberDetails.class
+com\common_module\entities\Country.class
+com\common_module\entities\ProposalDetails.class
+com\common_module\entities\Branch.class
+com\common_module\entities\ProposalFinalPremium.class
+com\common_module\entities\Product.class

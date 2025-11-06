@@ -1,0 +1,10 @@
+package com.businessoptions.vo;
+
+import lombok.Getter;
+
+@Getter
+public class ComboTableVO {
+	
+	String tableFeild;
+
+}

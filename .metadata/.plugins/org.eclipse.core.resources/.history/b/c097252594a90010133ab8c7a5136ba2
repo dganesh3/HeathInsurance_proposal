@@ -1,0 +1,8 @@
+package com.insurance.proposal.client;
+
+import org.springframework.cloud.openfeign.FeignClient;
+
+@FeignClient(name = "BusinessOptions")
+public interface ProposalClient {
+
+}

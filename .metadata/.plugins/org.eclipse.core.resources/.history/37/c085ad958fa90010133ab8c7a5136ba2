@@ -1,0 +1,13 @@
+package com.insurance.proposal;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class HealthInsuranceProposalApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(HealthInsuranceProposalApplication.class, args);
+	}
+
+}

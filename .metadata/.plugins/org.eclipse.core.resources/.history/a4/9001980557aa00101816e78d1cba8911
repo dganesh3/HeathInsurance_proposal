@@ -1,0 +1,8 @@
+package com.businessoptions.client;
+
+import org.springframework.cloud.openfeign.FeignClient;
+
+@FeignClient(name = "Health_Insurance_Proposal",url = "http://localhost:8090")
+public interface ProposalFiegnClient {
+
+}

@@ -1,0 +1,82 @@
+package com.insurance.proposal.service;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.commonModule.entities.MemberDetails;
+import com.commonModule.entities.MemberPremium;
+import com.commonModule.entities.ProposalDetails;
+import com.commonModule.entities.ProposalFinalPremium;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.insurance.proposal.client.ProposalClient;
+import com.insurance.proposal.repository.MemberDetailsRepository;
+import com.insurance.proposal.repository.MemberPremiumRepository;
+import com.insurance.proposal.repository.ProposalDetailsRepository;
+import com.insurance.proposal.repository.ProposalFinalPremiumRepository;
+
+@Service
+public class ProposalService {
+	@Autowired
+    private ProposalClient proposalClient;
+	
+	@Autowired
+	private ProposalDetailsRepository proposalDetailsRepository;
+	@Autowired
+	private MemberDetailsRepository memberDetailsRepository;
+	@Autowired
+	private MemberPremiumRepository memberPremiumRepository;
+	@Autowired
+	private ProposalFinalPremiumRepository proposalFinalPremiumRepository;
+	
+	public ResponseEntity<?> saveProposal(ProposalDetails proposal, String action) {
+       
+        ProposalDetails savedProposal = proposalDetailsRepository.save(proposal);
+
+        return proposalClient.saveOrUpdateProposal(savedProposal, action);
+    }
+
+    // Save FinalPremium
+    public ResponseEntity<?> saveFinalPremium(Integer proposalId, ProposalFinalPremium premium, String action) {
+        proposalFinalPremiumRepository.save(premium); // local save
+        return proposalClient.saveOrUpdateFinalPremium(proposalId, premium, action); // Service A
+    }
+
+    // Save MemberPremiums
+    public ResponseEntity<?> saveMemberPremiums(List<MemberPremium> premiums, String action) {
+        memberPremiumRepository.saveAll(premiums); // local save
+        return proposalClient.saveOrUpdatePremiums(premiums, action); // Service A
+    }
+
+    // Save Members with files
+   
+    public ResponseEntity<?> saveMembers(String membersJson, Map<String, MultipartFile> files, String action) {
+        try {
+            ObjectMapper mapper = new ObjectMapper()
+                    .registerModule(new JavaTimeModule())
+                    .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
+            List<MemberDetails> members = Arrays.asList(
+                    mapper.readValue(membersJson, MemberDetails[].class)
+            );
+
+            memberDetailsRepository.saveAll(members);
+
+            return proposalClient.saveOrUpdateMembers(membersJson, files, action);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
+        }
+    }
+
+	
+
+}

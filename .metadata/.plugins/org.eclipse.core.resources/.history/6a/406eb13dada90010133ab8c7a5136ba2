@@ -1,0 +1,5 @@
+package com.insurance.proposal.controller;
+
+public class ProposalController {
+
+}

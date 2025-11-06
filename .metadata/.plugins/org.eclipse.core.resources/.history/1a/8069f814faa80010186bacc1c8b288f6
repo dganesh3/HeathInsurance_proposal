@@ -1,0 +1,23 @@
+package com.businessoptions.repository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.businessoptions.entity.ProposalDetails;
+
+public interface ProposalDetailsRepository extends JpaRepository<ProposalDetails, Integer>{
+
+	ProposalDetails findTopByOrderByIdDesc();
+	
+	 Page<ProposalDetails> findAll(Pageable pageable);
+	 
+	  @Query("SELECT p FROM ProposalDetails p " +
+	           "WHERE p.proposalID LIKE %:search% " +
+	           "OR p.product.productName LIKE %:search% " +
+	           "OR str(p.premiumSpecified) LIKE %:search%")
+	    Page<ProposalDetails> searchProposals(@Param("search") String search, Pageable pageable);
+
+}

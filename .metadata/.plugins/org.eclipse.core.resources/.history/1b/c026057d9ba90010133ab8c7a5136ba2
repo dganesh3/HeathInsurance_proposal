@@ -1,0 +1,25 @@
+package com.insurance.proposal;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
+import org.springframework.context.annotation.Bean;
+
+import feign.codec.Encoder;
+import feign.form.spring.SpringFormEncoder;
+
+@SpringBootApplication
+@EnableFeignClients
+public class HealthInsuranceProposalApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(HealthInsuranceProposalApplication.class, args);
+	}
+	
+	@Bean
+	public Encoder feignFormEncoder() {
+	    return new SpringFormEncoder();
+	}
+
+
+}

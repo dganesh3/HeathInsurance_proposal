@@ -1,0 +1,5 @@
+package com.insurance.proposal.repository;
+
+public interface MemberPremiumRepository {
+
+}

@@ -1,0 +1,23 @@
+package com.insurance.proposal.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.insurance.proposal.repository.MemberDetailsRepository;
+import com.insurance.proposal.repository.MemberPremiumRepository;
+import com.insurance.proposal.repository.ProposalDetailsRepository;
+import com.insurance.proposal.repository.ProposalFinalPremiumRepository;
+
+@Service
+public class ProposalService {
+	
+	@Autowired
+	private ProposalDetailsRepository proposalDetailsRepository;
+	@Autowired
+	private MemberDetailsRepository memberDetailsRepository;
+	@Autowired
+	private MemberPremiumRepository memberPremiumRepository;
+	@Autowired
+	private ProposalFinalPremiumRepository proposalFinalPremiumRepository;
+
+}
